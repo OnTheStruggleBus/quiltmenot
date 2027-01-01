@@ -2,6 +2,7 @@ import { allowancedCut } from "../geometry/allowance.js";
 import { Rational } from "../geometry/rational.js";
 import { planStripSubcuts } from "./strips.js";
 import { planYardage } from "./yardage.js";
+import type { PurchaseIncrement, PurchaseUnit } from "./yardage.js";
 
 export interface StripInstructionPlanInput {
   requirementIds: string[];
@@ -12,7 +13,7 @@ export interface StripInstructionPlanInput {
   usableWofIn: string;
   requiredPieces: number;
   contingencyPercent: number;
-  purchaseIncrementYd: string;
+  purchaseIncrement: PurchaseIncrement;
 }
 
 export interface StripInstructionPlan {
@@ -34,7 +35,7 @@ export interface StripInstructionPlan {
     beforeContingencyIn: string;
     contingencyPercent: number;
     afterContingencyIn: string;
-    purchase: { value: string; unit: "yd" };
+    purchase: { value: string; unit: PurchaseUnit };
     purchaseLengthIn: string;
     purchaseLengthM: string;
   };
@@ -58,7 +59,7 @@ export function buildStripInstructionPlan(input: StripInstructionPlanInput): Str
   const yardage = planYardage({
     requiredLengthIn: strips.stripWidthIn.mul(Rational.of(BigInt(strips.stripCount))),
     contingencyPercent: input.contingencyPercent,
-    purchaseIncrementYd: input.purchaseIncrementYd,
+    purchaseIncrement: input.purchaseIncrement,
   });
   return {
     schema: "qmn.instruction-plan/v1",

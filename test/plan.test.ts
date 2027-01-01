@@ -54,7 +54,7 @@ describe("Y01 S01 purchase rounding", () => {
   const yardage = planYardage({
     requiredLengthIn: Rational.parse("15/2"),
     contingencyPercent: 10,
-    purchaseIncrementYd: "1/8",
+    purchaseIncrement: { value: "1/8", unit: "yd" },
   });
 
   it("consumes 7 1/2 inches before buffer and 8 1/4 after", () => {
@@ -199,7 +199,7 @@ describe("I01 S01 canonical instruction plan", () => {
     usableWofIn: "40/1",
     requiredPieces: 18,
     contingencyPercent: 10,
-    purchaseIncrementYd: "1/8",
+    purchaseIncrement: { value: "1/8", unit: "yd" },
   });
 
   it("matches the documented instruction-plan sketch exactly", () => {
