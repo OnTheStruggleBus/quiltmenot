@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quiltmenot.example/schemas/die-v1.schema.json",
+  "type": "object",
+  "required": [
+    "schema", "id", "manufacturer", "itemNumber", "board",
+    "shape", "yield", "provenance"
+  ],
+  "properties": {
+    "schema": { "const": "qmn.die/v1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9.-]+:[a-z0-9.-]+$" },
+    "manufacturer": { "type": "string" },
+    "itemNumber": { "type": "string" },
+    "board": {
+      "type": "object",
+      "required": ["widthIn", "heightIn", "compatibleCutters"],
+      "properties": {
+        "widthIn": { "$ref": "#/$defs/positiveRationalInch" },
+        "heightIn": { "$ref": "#/$defs/positiveRationalInch" },
+        "compatibleCutters": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "shape": {
+      "type": "object",
+      "required": [
+        "family", "recipe", "parameters", "seamAllowanceIn",
+        "featureRecipeVersion", "handedness"
+      ],
+      "properties": {
+        "family": {
+          "enum": ["square", "rectangle", "hst", "qst", "custom-outline"]
+        },
+        "recipe": { "type": "string" },
+        "parameters": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/positiveRationalInch" }
+        },
+        "seamAllowanceIn": { "$ref": "#/$defs/positiveRationalInch" },
+        "unfinishedUnit": {
+          "type": "object",
+          "required": ["widthIn", "heightIn"],
+          "properties": {
+            "widthIn": { "$ref": "#/$defs/positiveRationalInch" },
+            "heightIn": { "$ref": "#/$defs/positiveRationalInch" }
+          }
+        },
+        "traditionalSourceSquareIn": {
+          "$ref": "#/$defs/positiveRationalInch"
+        },
+        "featureRecipeVersion": { "type": "string", "minLength": 1 },
+        "handedness": { "enum": ["achiral", "left", "right"] }
+      }
+    },
+    "yield": {
+      "type": "object",
+      "required": ["bladeInstances"],
+      "properties": {
+        "bladeInstances": { "type": "integer", "minimum": 1 },
+        "recommendedMaxCottonLayers": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["metadataStatus", "geometryVerification", "sources"],
+      "properties": {
+        "metadataStatus": {
+          "enum": ["manufacturer-metadata", "community-measured", "user-authored"]
+        },
+        "geometryVerification": {
+          "enum": [
+            "derived-unverified", "community-measured",
+            "physically-tested", "physically-verified"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["uri", "retrievedOn", "fields"],
+            "properties": {
+              "uri": { "type": "string", "format": "uri" },
+              "retrievedOn": { "type": "string", "format": "date" },
+              "fields": {
+                "type": "array",
+                "items": { "type": "string" },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rationalInch": {
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]{0,17})/[1-9][0-9]{0,17}$"
+    },
+    "positiveRationalInch": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,17}/[1-9][0-9]{0,17}$"
+    }
+  }
+}

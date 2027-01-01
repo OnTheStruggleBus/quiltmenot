@@ -1,5 +1,5 @@
-const RATIONAL_PATTERN = /^-?(0|[1-9][0-9]*)\/[1-9][0-9]*$/;
-const POSITIVE_RATIONAL_PATTERN = /^[1-9][0-9]*\/[1-9][0-9]*$/;
+const RATIONAL_PATTERN = /^-?(0|[1-9][0-9]{0,17})\/[1-9][0-9]{0,17}$/;
+const POSITIVE_RATIONAL_PATTERN = /^[1-9][0-9]{0,17}\/[1-9][0-9]{0,17}$/;
 
 function assertBigInt(value: unknown, name: string): asserts value is bigint {
   if (typeof value !== "bigint") {

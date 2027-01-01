@@ -31,6 +31,13 @@ describe("R01 rational normalization", () => {
     expect(() => Rational.parse("1/0")).toThrow();
   });
 
+  it("rejects numerators and denominators beyond 18 digits at the parse boundary", () => {
+    expect(() => Rational.parse("1000000000000000000/1")).toThrow(SyntaxError);
+    expect(() => Rational.parse("1/1000000000000000000")).toThrow(SyntaxError);
+    expect(() => Rational.parsePositive("100000000000000000000/1")).toThrow(RangeError);
+    expect(Rational.parse("999999999999999999/999999999999999999").toString()).toBe("1/1");
+  });
+
   it("rejects unsafe numeric inputs that are not bigints", () => {
     expect(() => Rational.of(0.5 as unknown as bigint, 1n)).toThrow(TypeError);
     expect(() => Rational.of(2 ** 53 + 1 as unknown as bigint)).toThrow(TypeError);
