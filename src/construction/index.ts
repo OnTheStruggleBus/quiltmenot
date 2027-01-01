@@ -11,6 +11,8 @@ export type {
   UnitRef,
 } from "./recipe.js";
 export { ConstructionError, deriveBlock, validateBlock } from "./derive.js";
+export { aggregateStraightSet } from "./quilt.js";
+export type { BlockInstance, FabricRequirement, QuiltAggregation, StraightSetLayout } from "./quilt.js";
 export type {
   BlockAssemblyStep,
   DerivedBlock,
