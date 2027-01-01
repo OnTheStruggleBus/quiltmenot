@@ -1,7 +1,11 @@
 import { Rational } from "../geometry/rational.js";
 
 function floorRatio(a: Rational, b: Rational): number {
-  return Number((a.numerator * b.denominator) / (a.denominator * b.numerator));
+  const quotient = (a.numerator * b.denominator) / (a.denominator * b.numerator);
+  if (quotient > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new RangeError("strip capacity exceeds the safe planning range");
+  }
+  return Number(quotient);
 }
 
 export interface StripSubcutInput {

@@ -97,4 +97,28 @@ describe("die record validation", () => {
     const errors = validateDieRecord(bad);
     expect(errors.some((error) => error.includes("board.widthIn"))).toBe(true);
   });
+
+  it("rejects an unknown feed policy instead of silently disabling it", () => {
+    const bad = { ...die, feed: { policy: "lenghtwise" } };
+    const errors = validateDieRecord(bad);
+    expect(errors.some((error) => error.includes("feed.policy"))).toBe(true);
+  });
+
+  it("rejects a family whose required parameter is missing", () => {
+    const bad = {
+      ...die,
+      shape: { ...die.shape, parameters: { finishedSizeIn: "4/1" } },
+    };
+    const errors = validateDieRecord(bad);
+    expect(errors.some((error) => error.includes("finishedSquareIn"))).toBe(true);
+  });
+
+  it("rejects duplicate compatible cutters", () => {
+    const bad = {
+      ...die,
+      board: { ...die.board, compatibleCutters: ["diesystem1", "diesystem1"] },
+    };
+    const errors = validateDieRecord(bad);
+    expect(errors.some((error) => error.includes("duplicates"))).toBe(true);
+  });
 });

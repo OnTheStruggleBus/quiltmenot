@@ -37,6 +37,17 @@ describe("S01 18 rectangles, 2 x 4 inches finished", () => {
       }),
     ).toThrow(RangeError);
   });
+
+  it("fails closed when the computed capacity exceeds the safe planning range", () => {
+    expect(() =>
+      planStripSubcuts({
+        stripWidthIn: "5/2",
+        subcutLengthIn: "1/1000000000000000000",
+        requiredPieces: 1,
+        usableWofIn: "999999999999999999/1",
+      }),
+    ).toThrow(RangeError);
+  });
 });
 
 describe("Y01 S01 purchase rounding", () => {
@@ -161,6 +172,20 @@ describe("P03 maximum versus tested layers", () => {
     expect(group.warnings.some((warning) => warning.includes("exceeds the tested maximum"))).toBe(
       true,
     );
+  });
+
+  it("flags a selected policy above the manufacturer recommended maximum", () => {
+    const group = planPassGroup({
+      dieId: "diesystem1:55710",
+      fabricId: "fabric-a",
+      groupKey: "hst-a",
+      requiredPieces: 25,
+      bladeInstances: 2,
+      layerPolicy: { selectedLayers: 8, manufacturerMaxLayers: 6 },
+    });
+    expect(
+      group.warnings.some((warning) => warning.includes("manufacturer recommended maximum")),
+    ).toBe(true);
   });
 });
 

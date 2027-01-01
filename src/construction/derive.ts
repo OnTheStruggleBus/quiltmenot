@@ -14,6 +14,7 @@ export type DiagnosticCode =
   | "incompatible-anchors"
   | "unsupported-alignment"
   | "dimension-mismatch"
+  | "invalid-shape"
   | "gap-or-overlap";
 
 export interface Diagnostic {
@@ -78,7 +79,16 @@ function nodeDims(
       errors.push({ code: "unknown-reference", path, message: `unknown shape "${node.shape}"` });
       return null;
     }
-    return shapeFinishedSize(shape);
+    try {
+      return shapeFinishedSize(shape);
+    } catch (error) {
+      errors.push({
+        code: "invalid-shape",
+        path,
+        message: error instanceof Error ? error.message : String(error),
+      });
+      return null;
+    }
   }
   return unitDims(defs, node.unit, visiting, errors, path);
 }
@@ -96,7 +106,16 @@ function nodeEdges(
       errors.push({ code: "unknown-reference", path, message: `unknown shape "${node.shape}"` });
       return null;
     }
-    return shapeEdges(shape);
+    try {
+      return shapeEdges(shape);
+    } catch (error) {
+      errors.push({
+        code: "invalid-shape",
+        path,
+        message: error instanceof Error ? error.message : String(error),
+      });
+      return null;
+    }
   }
   const dims = unitDims(defs, node.unit, visiting, errors, path);
   return dims === null ? null : rectEdges(dims);

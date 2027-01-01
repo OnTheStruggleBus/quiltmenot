@@ -10,6 +10,14 @@ const GEOMETRY_VERIFICATION = new Set([
   "physically-tested",
   "physically-verified",
 ]);
+const FAMILY_REQUIRED_PARAMETERS: Record<string, string[]> = {
+  square: ["finishedSquareIn"],
+  hst: ["finishedSquareIn"],
+  qst: ["finishedSquareIn"],
+  rectangle: ["finishedWidthIn", "finishedHeightIn"],
+  "custom-outline": [],
+};
+const FEED_POLICIES = new Set(["lengthwise", "crosswise"]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -55,6 +63,8 @@ export function validateDieRecord(value: unknown): string[] {
       value.board.compatibleCutters.some((c) => typeof c !== "string")
     ) {
       errors.push("board.compatibleCutters must be a non-empty string array");
+    } else if (new Set(value.board.compatibleCutters).size !== value.board.compatibleCutters.length) {
+      errors.push("board.compatibleCutters must not contain duplicates");
     }
   }
 
@@ -73,6 +83,13 @@ export function validateDieRecord(value: unknown): string[] {
     } else {
       for (const [key, parameter] of Object.entries(shape.parameters)) {
         checkPositiveRational(parameter, `shape.parameters.${key}`, errors);
+      }
+      if (typeof shape.family === "string" && FAMILIES.has(shape.family)) {
+        for (const required of FAMILY_REQUIRED_PARAMETERS[shape.family]) {
+          if (shape.parameters[required] === undefined) {
+            errors.push(`shape.parameters.${required} is required for family "${shape.family}"`);
+          }
+        }
       }
     }
     checkPositiveRational(shape.seamAllowanceIn, "shape.seamAllowanceIn", errors);
@@ -106,6 +123,32 @@ export function validateDieRecord(value: unknown): string[] {
     value.yield.bladeInstances < 1
   ) {
     errors.push("yield.bladeInstances must be an integer >= 1");
+  } else if (
+    value.yield.recommendedMaxCottonLayers !== undefined &&
+    (typeof value.yield.recommendedMaxCottonLayers !== "number" ||
+      !Number.isInteger(value.yield.recommendedMaxCottonLayers) ||
+      value.yield.recommendedMaxCottonLayers < 1)
+  ) {
+    errors.push("yield.recommendedMaxCottonLayers must be an integer >= 1");
+  }
+
+  if (value.feed !== undefined) {
+    if (
+      !isRecord(value.feed) ||
+      typeof value.feed.policy !== "string" ||
+      !FEED_POLICIES.has(value.feed.policy)
+    ) {
+      errors.push("feed.policy must be lengthwise or crosswise");
+    }
+  }
+
+  if (value.grain !== undefined && isRecord(value.grain) && value.grain.allowedAxes !== undefined) {
+    if (
+      !Array.isArray(value.grain.allowedAxes) ||
+      value.grain.allowedAxes.some((axis) => axis !== 0 && axis !== 1)
+    ) {
+      errors.push("grain.allowedAxes entries must be 0 or 1");
+    }
   }
 
   if (!isRecord(value.provenance)) {

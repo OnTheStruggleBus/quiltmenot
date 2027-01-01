@@ -31,8 +31,15 @@ export function canonicalJson(value: unknown): string {
   }
 }
 
-export function normalizeRationals(value: unknown): unknown {
+function isMeasurementKey(key: string | undefined): boolean {
+  return key === "parameters" || (key !== undefined && key.endsWith("In"));
+}
+
+export function normalizeRationals(value: unknown, parentKey?: string): unknown {
   if (typeof value === "string") {
+    if (!isMeasurementKey(parentKey)) {
+      return value;
+    }
     try {
       return Rational.parse(value).toString();
     } catch {
@@ -40,11 +47,11 @@ export function normalizeRationals(value: unknown): unknown {
     }
   }
   if (Array.isArray(value)) {
-    return value.map(normalizeRationals);
+    return value.map((entry) => normalizeRationals(entry, parentKey));
   }
   if (value !== null && typeof value === "object") {
     return Object.fromEntries(
-      Object.entries(value).map(([key, entry]) => [key, normalizeRationals(entry)]),
+      Object.entries(value).map(([key, entry]) => [key, normalizeRationals(entry, key)]),
     );
   }
   return value;

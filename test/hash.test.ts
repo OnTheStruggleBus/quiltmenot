@@ -64,4 +64,10 @@ describe("J05 canonical provenance hash", () => {
     };
     expect(provenanceHash(revised)).not.toBe(provenanceHash(recordA));
   });
+
+  it("does not normalize rational-looking strings outside measurement fields", () => {
+    const named = { ...recordA, name: "Block 2/4 sample" };
+    const renamed = { ...recordA, name: "Block 1/2 sample" };
+    expect(provenanceHash(named)).not.toBe(provenanceHash(renamed));
+  });
 });

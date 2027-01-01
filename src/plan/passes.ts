@@ -38,7 +38,7 @@ export function planPassGroup(input: PassGroupInput): PassGroup {
   if (!Number.isInteger(input.bladeInstances) || input.bladeInstances < 1) {
     throw new RangeError("bladeInstances must be a positive integer");
   }
-  const { selectedLayers, testedMaxLayers } = input.layerPolicy;
+  const { selectedLayers, testedMaxLayers, manufacturerMaxLayers } = input.layerPolicy;
   if (!Number.isInteger(selectedLayers) || selectedLayers < 1) {
     throw new RangeError("layerPolicy.selectedLayers must be a positive integer");
   }
@@ -46,6 +46,11 @@ export function planPassGroup(input: PassGroupInput): PassGroup {
   if (testedMaxLayers !== undefined && selectedLayers > testedMaxLayers) {
     warnings.push(
       `selected layer count ${selectedLayers} exceeds the tested maximum ${testedMaxLayers} for this fabric and die`,
+    );
+  }
+  if (manufacturerMaxLayers !== undefined && selectedLayers > manufacturerMaxLayers) {
+    warnings.push(
+      `selected layer count ${selectedLayers} exceeds the manufacturer recommended maximum ${manufacturerMaxLayers}`,
     );
   }
   const piecesPerPass = input.bladeInstances * selectedLayers;

@@ -238,4 +238,22 @@ describe("C02 invalid construction is rejected", () => {
     };
     expect(validateBlock(defs, "b").some((error) => error.code === "unknown-reference")).toBe(true);
   });
+
+  it("reports a malformed shape as a structured diagnostic instead of throwing", () => {
+    const defs: Definitions = {
+      shapes: { broken: { family: "hst", parameters: {} } },
+      units: {
+        bad: hstJoin([
+          { shape: "broken", fabric: "A", transform: "r0" },
+          { shape: "broken", fabric: "B", transform: "r0" },
+        ]),
+      },
+      blocks: {
+        b: { kind: "grid", finishedSizeIn: "8/1", cells: [[{ unit: "bad", transform: "r0" }]] },
+      },
+    };
+    const errors = validateBlock(defs, "b");
+    expect(errors.some((error) => error.code === "invalid-shape")).toBe(true);
+    expect(() => deriveBlock(defs, "b")).toThrow(/invalid-shape/);
+  });
 });

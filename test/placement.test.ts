@@ -171,3 +171,45 @@ describe("cutter compatibility", () => {
     expect(result).not.toBeNull();
   });
 });
+
+describe("M06 shared shape, different SKU", () => {
+  const incompatibleFirst: DieRecord = {
+    ...hstDie,
+    id: "diesystem1:55031",
+    itemNumber: "55031",
+    board: { widthIn: "10/1", heightIn: "10/1", compatibleCutters: ["diesystem1-big-only"] },
+  };
+
+  it("skips an incompatible candidate and matches a later SKU sharing the requirement", () => {
+    const result = matchPlacement(hstRequirement, { grainAxis: 0 }, inventory, [
+      incompatibleFirst,
+      hstDie,
+    ]);
+    expect(result).not.toBeNull();
+    expect(result!.dieId).toBe("diesystem1:55710");
+  });
+
+  it("returns null only when every candidate fails placement or cutter constraints", () => {
+    const result = matchPlacement(
+      hstRequirement,
+      {},
+      { cutters: ["other-brand"] },
+      [incompatibleFirst, hstDie],
+    );
+    expect(result).toBeNull();
+  });
+});
+
+describe("square board feed policy", () => {
+  it("does not reject placements on a square board with a feed policy", () => {
+    const squareFed: DieRecord = {
+      ...hstDie,
+      board: { widthIn: "6/1", heightIn: "6/1", compatibleCutters: ["diesystem1"] },
+      feed: { policy: "lengthwise" },
+    };
+    const result = matchPlacement(hstRequirement, { grainAxis: 0 }, inventory, [squareFed]);
+    expect(result).not.toBeNull();
+    expect(result!.allowedTransforms).toContain("r0");
+    expect(result!.allowedTransforms).toContain("r90");
+  });
+});
