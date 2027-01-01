@@ -1,0 +1,71 @@
+# AGENTS.md
+
+Guidance for AI coding agents working in this repository. Read `README.md` and, before contributing to anything architectural, the governing document `QuiltMeNot — Feasibility Review and ADR-001.md` (the feasibility review records ADR-001, the exact-geometry strategy, the MVP boundary, 70 acceptance vectors, the physical sew-test protocol, and the delivery roadmap).
+
+## Project overview
+
+QuiltMeNot is a free, local-first, open-source quilt-design and cutting application — a community-owned alternative to EQ8. This repository is a **headless, DOM-free TypeScript kernel** developed as plain folders in one repo, currently in **Phase 1: a headless validation spike** (ADR-001 is proposed, not yet accepted). Nothing here is a usable product yet.
+
+Key architectural decisions from ADR-001:
+
+- **Exact rationals for authored lengths.** Authored lengths are exact rationals serialized as strings (`"1/4"`). Derived seam-offset geometry converts to floating point only at a documented boundary. No epsilon-based "close enough" matching.
+- **Construction recipes drive geometry.** Recipe + fabric assignments → finished pieces and seam topology → cut requirements → methods and material plan → instructions and exports.
+- **One canonical instruction plan feeds every output** (HTML, SVG, PDF, cut lists); no exporter recalculates independently.
+- **Die records carry provenance and a separate physical-verification state** (`derived-unverified`, `community-measured`, `physically-tested`, `physically-verified`).
+
+## Technology stack and build
+
+- **TypeScript 5.8**, ES2022 target, NodeNext module resolution, ESM (`"type": "module"`).
+- **Zero runtime dependencies.** Dev dependencies only: `typescript` and `vitest` (^3.2), pinned via the committed `package-lock.json`.
+- **No build output.** `tsconfig.json` sets `noEmit: true`; the project is type-checked and unit-tested, not bundled. (`dist/` and `coverage/` are gitignored.)
+- Because module resolution is NodeNext and the package is ESM, **source imports must use the `.js` extension** (e.g. `import { Rational } from "./rational.js"`). Relative imports without the extension will fail type-checking.
+- There is no `main`/`exports` entry point and no runtime entry point; every module is a library module under `src/`.
+
+## Commands
+
+```sh
+npm install
+npm test          # vitest run (one-shot run; drop `run` for watch mode)
+npm run typecheck # tsc --noEmit
+```
+
+Both commands are expected to pass before any change is merged. The full acceptance suite eventually targets 70 vectors defined in the feasibility review; today only a small automated subset exists.
+
+## Code organization
+
+`src/` is divided by folder, each corresponding to a responsibility in ADR-001 (from the README):
+
+| Folder | Responsibility |
+| :--- | :--- |
+| `src/model` | Core domain types and canonical project intent |
+| `src/geometry` | Exact rational arithmetic, D4 transforms, derived cut geometry |
+| `src/dies` | Die catalog records, provenance, semantic match keys |
+| `src/construction` | Typed construction recipes (piece, join, unit, grid, row, …) |
+| `src/plan` | Canonical instruction plans: cut lists, strips, subcuts, yardage |
+| `src/export` | SVG, PDF, HTML, projector-file exporters |
+
+Current implementation state: only `src/geometry` has real code — `rational.ts` (an exact-arithmetic `Rational` class over `bigint`, normalized on construction, parsed from the string grammar `numerator/denominator`) and `allowance.ts` (`allowancedCut`, converting finished sizes to cut sizes by adding a constant seam allowance on every edge). The `index.ts` in `src/geometry` re-exports the public surface; the `index.ts` files in the other five folders are `export {};` placeholders awaiting implementation.
+
+## Code style and conventions
+
+- Strict TypeScript everywhere (`"strict": true`); no `any` unless a test is deliberately probing bad inputs (existing tests cast with `as unknown as bigint` for that purpose).
+- 2-space indent, double quotes, semicolons, `camelCase` for functions/methods, `PascalCase` for classes and types. Match the existing files.
+- `Rational` values are constructed via `Rational.of(bigint, bigint)` or `Rational.parse(string)` / `parsePositive(string)` — never from `number` literals (unsafe inputs throw `TypeError` by design).
+- Tests are colocated under `test/` (not next to sources), named `<module>.test.ts`, and use Vitest's `describe`/`it`/`expect`. Tests reference acceptance-vector IDs from the feasibility review in their `describe` titles (e.g. `R01 rational normalization`, `G01 constant seam allowance on a finished square`) — follow this convention when adding tests tied to acceptance vectors.
+- Default to no comments; the code and history speak for themselves.
+
+## Testing strategy
+
+- Unit tests run under Vitest with Node environment, no DOM (the kernel is DOM-free).
+- The `describe` blocks are named after the acceptance-vector IDs in the feasibility review (`R##`, `G##`, …). When implementing work that maps to one of the 70 acceptance vectors, name the test block with that ID.
+- Beyond automated tests, the feasibility review defines **physical gates** (cut-and-sew trials with per-dimension error budgets, measured Letter/A4 printing, projection calibration) and **human gates** (output-comprehension sessions with target quilters, accessibility review). These cannot be run by an agent; record results rather than claiming them.
+
+## Security and data considerations
+
+- No secrets, credentials, network calls, or user-data collection anywhere in the kernel; it is pure computation. Do not add runtime dependencies without explicit approval — the no-dependency posture is a deliberate project decision.
+- Die data provenance is governed by the design document: original factual die data aims for CC0 where possible with independently sourced provenance per record; **do not redistribute manufacturer instruction PDFs, photos, diagrams, or proprietary layouts**.
+- Verification claims must be limited to what was actually demonstrated, per SKU, recipe version, cutter, and layer policy.
+
+## Licensing
+
+Code is MIT (`LICENSE`). Planned data posture is CC0 for original factual die data (see "Governance and licensing" in the README).
