@@ -16,7 +16,7 @@ Key architectural decisions from ADR-001:
 ## Technology stack and build
 
 - **TypeScript 5.8**, ES2022 target, NodeNext module resolution, ESM (`"type": "module"`).
-- **Zero runtime dependencies.** Dev dependencies only: `typescript` and `vitest` (^3.2), pinned via the committed `package-lock.json`.
+- **Zero runtime dependencies.** Dev dependencies only: `typescript`, `vitest` (^3.2), and `@types/node`, pinned via the committed `package-lock.json`.
 - **No build output.** `tsconfig.json` sets `noEmit: true`; the project is type-checked and unit-tested, not bundled. (`dist/` and `coverage/` are gitignored.)
 - Because module resolution is NodeNext and the package is ESM, **source imports must use the `.js` extension** (e.g. `import { Rational } from "./rational.js"`). Relative imports without the extension will fail type-checking.
 - There is no `main`/`exports` entry point and no runtime entry point; every module is a library module under `src/`.
@@ -44,7 +44,7 @@ Both commands are expected to pass before any change is merged. The full accepta
 | `src/plan` | Canonical instruction plans: cut lists, strips, subcuts, yardage |
 | `src/export` | SVG, PDF, HTML, projector-file exporters |
 
-Current implementation state: only `src/geometry` has real code — `rational.ts` (an exact-arithmetic `Rational` class over `bigint`, normalized on construction, parsed from the string grammar `numerator/denominator`) and `allowance.ts` (`allowancedCut`, converting finished sizes to cut sizes by adding a constant seam allowance on every edge). The `index.ts` in `src/geometry` re-exports the public surface; the `index.ts` files in the other five folders are `export {};` placeholders awaiting implementation.
+Current implementation state: `src/geometry` has `rational.ts` (an exact-arithmetic `Rational` class over `bigint`, normalized on construction, parsed from the bounded 18-digit string grammar `numerator/denominator`) and `allowance.ts` (`allowancedCut`, converting finished sizes to cut sizes by adding a constant seam allowance on every edge). `src/dies` has `record.ts` (typed die records), `validate.ts` (dependency-free fail-closed structural validation), and `match.ts` (semantic `requirementKey`/`candidateKey` construction and exact-equality matching — no epsilon). Schemas live in `schemas/` and manufacturer-sourced fixtures in `fixtures/dies/` (neutral `diesystem1:` IDs). The `index.ts` files re-export each folder's public surface; `src/model`, `src/construction`, `src/plan`, and `src/export` are still `export {};` placeholders awaiting implementation.
 
 ## Code style and conventions
 
@@ -64,6 +64,7 @@ Current implementation state: only `src/geometry` has real code — `rational.ts
 
 - No secrets, credentials, network calls, or user-data collection anywhere in the kernel; it is pure computation. Do not add runtime dependencies without explicit approval — the no-dependency posture is a deliberate project decision.
 - Die data provenance is governed by the design document: original factual die data aims for CC0 where possible with independently sourced provenance per record; **do not redistribute manufacturer instruction PDFs, photos, diagrams, or proprietary layouts**.
+- **Neutral naming:** never write third-party die-system trademarks into code, schemas, fixtures, tests, or generated output. Use the codenames in `docs/naming.md` (the first ecosystem is "die system 1", namespace `diesystem1:`). Item numbers and dimensions are factual data and stay verbatim; provenance URIs stay verbatim as citations.
 - Verification claims must be limited to what was actually demonstrated, per SKU, recipe version, cutter, and layer policy.
 
 ## Licensing

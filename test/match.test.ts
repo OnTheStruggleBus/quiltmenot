@@ -5,7 +5,7 @@ import { validateDieRecord } from "../src/dies/validate.js";
 import type { DieRecord } from "../src/dies/record.js";
 
 const die = JSON.parse(
-  readFileSync(new URL("../fixtures/dies/accuquilt-55710.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../fixtures/dies/diesystem1-55710.json", import.meta.url), "utf8"),
 ) as DieRecord;
 
 const requirement4in = {
@@ -21,7 +21,7 @@ describe("M01 generic requirement matches die candidate exactly", () => {
     expect(result).not.toBeNull();
     expect(result!.method).toBe("die");
     expect(result!.match).toBe("exact-parametric");
-    expect(result!.dieId).toBe("accuquilt:55710");
+    expect(result!.dieId).toBe("diesystem1:55710");
     expect(result!.candidateKey).toBe(candidateKey(die));
     expect(result!.geometryVerification).toBe("derived-unverified");
     expect(result!.metadataStatus).toBe("manufacturer-metadata");

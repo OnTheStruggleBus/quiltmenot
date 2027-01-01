@@ -2,7 +2,7 @@
 
 A free, local-first, open-source quilt-design and cutting application built by and for the community as an alternative to EQ8 — no license fee, no paid tier, no required account for core workflows.
 
-QuiltMeNot lets quilters design blocks and quilts, assign fabrics, calculate requirements, produce instructions and true-scale outputs, and use AccuQuilt-compatible dies without surrendering project ownership. Die compatibility rules are inspectable, versioned, testable, and user-extensible.
+QuiltMeNot lets quilters design blocks and quilts, assign fabrics, calculate requirements, produce instructions and true-scale outputs, and use their existing cutting dies without surrendering project ownership. Die compatibility rules are inspectable, versioned, testable, and user-extensible. Third-party die ecosystems are referenced under neutral codenames (see `docs/naming.md`); the first compatibility target is "die system 1".
 
 ## Status
 
@@ -12,8 +12,8 @@ The governing document is [QuiltMeNot — Feasibility Review and ADR-001](<Quilt
 
 ## Mission and scope
 
-- **In scope (MVP):** base Mix & Match Qube die shapes 1–5 and 8 in all eight standard sizes (4, 5, 6, 8, 9, 10, 12, 16 inch), generic rotary strip math, exact imperial/metric conversion, a shared cut calculator, typed construction recipes, conservative cutting plans and yardage, whole-quilt aggregation, version-pinned open project files, accessible output (semantic HTML, vector PDF, true-scale templates, layered projector PDFs), offline browser deployment.
-- **Out of scope (MVP):** base Qube shapes 6 and 7, Companion Angles/Corners and other companion sets, strip-cutter dies, BOB, curves, freeform drafting, FPP. These are separately estimated later phases.
+- **In scope (MVP):** die system 1 base mix-and-match set shapes 1–5 and 8 in all eight standard sizes (4, 5, 6, 8, 9, 10, 12, 16 inch), generic rotary strip math, exact imperial/metric conversion, a shared cut calculator, typed construction recipes, conservative cutting plans and yardage, whole-quilt aggregation, version-pinned open project files, accessible output (semantic HTML, vector PDF, true-scale templates, layered projector PDFs), offline browser deployment.
+- **Out of scope (MVP):** die system 1 base set shapes 6 and 7, angle/corner companion sets, strip-cutter dies, box-of-blocks shape collections, curves, freeform drafting, FPP. These are separately estimated later phases.
 - **Not a claim of full EQ8 parity.** The MVP covers the base-size matrix for the non-angle core shapes; EQ8-style workflows arrive incrementally.
 
 ## Architecture
@@ -48,7 +48,7 @@ No runtime dependencies; dev dependencies are pinned via the committed `package-
 
 ## Verification
 
-The acceptance suite targets 70 vectors defined in the feasibility review — automated geometry/matching/planning tests plus physical gates (cut-and-sew trials with per-dimension error budgets, measured Letter/A4 printing, projection calibration) and human gates (output-comprehension sessions with target quilters, accessibility review). Physical fixtures currently use the 6-inch base Qube set and a GO! cutter; the ADR names the 8-inch set as the canonical spike fixture, so fixture substitution is recorded as an ADR addendum when the spike report lands.
+The acceptance suite targets 70 vectors defined in the feasibility review — automated geometry/matching/planning tests plus physical gates (cut-and-sew trials with per-dimension error budgets, measured Letter/A4 printing, projection calibration) and human gates (output-comprehension sessions with target quilters, accessibility review). Physical fixtures currently use the 6-inch die system 1 base set and its mid-size roller cutter; the ADR names the 8-inch set as the canonical spike fixture, so fixture substitution is recorded as an ADR addendum when the spike report lands.
 
 ## Roadmap
 
@@ -66,4 +66,4 @@ The acceptance suite targets 70 vectors defined in the feasibility review — au
 - Planned data posture (per the design document): CC0 for original factual die data where possible; independently sourced provenance per record; no redistribution of manufacturer instruction PDFs, photos, diagrams, or proprietary layouts.
 - Verification claims are limited to what was actually demonstrated, per SKU, recipe version, cutter, and layer policy.
 
-Compatibility language such as "Compatible with AccuQuilt GO! Qube dies; not affiliated with or endorsed by AccuQuilt" is a working draft pending legal review before public launch.
+The system uses neutral codenames for third-party die ecosystems (`docs/naming.md`); public-facing compatibility statements remain pending legal review before launch.

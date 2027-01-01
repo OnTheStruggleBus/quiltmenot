@@ -1,25 +1,25 @@
 {
   "schema": "qmn.die/v1",
-  "id": "accuquilt:55710",
-  "manufacturer": "AccuQuilt",
+  "id": "diesystem1:55710",
+  "manufacturer": "diesystem1",
   "itemNumber": "55710",
-  "name": "GO! Half Square Triangle-4 in Finished Square",
+  "name": "Half Square Triangle — 4 in Finished Square",
   "setAliases": [
-    { "setId": "accuquilt:55776", "qubeSizeIn": "8/1", "shapeNumber": "3" }
+    { "setId": "diesystem1:55776", "setSizeIn": "8/1", "shapeNumber": "3" }
   ],
   "board": {
     "widthIn": "6/1",
     "heightIn": "6/1",
-    "compatibleCutters": ["go-me", "go", "go-bolt", "go-big"]
+    "compatibleCutters": ["diesystem1-me", "diesystem1", "diesystem1-bolt", "diesystem1-big"]
   },
   "shape": {
     "family": "hst",
-    "recipe": "qube-hst-v1",
+    "recipe": "ds1-hst-v1",
     "parameters": { "finishedSquareIn": "4/1" },
     "seamAllowanceIn": "1/4",
     "unfinishedUnit": { "widthIn": "9/2", "heightIn": "9/2" },
     "traditionalSourceSquareIn": "39/8",
-    "featureRecipeVersion": "dogears-qube-hst-v1-unverified",
+    "featureRecipeVersion": "dogears-ds1-hst-v1-unverified",
     "handedness": "achiral"
   },
   "grain": {
