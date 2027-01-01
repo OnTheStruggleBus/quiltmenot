@@ -67,6 +67,14 @@ Current implementation state: `src/geometry` has `rational.ts` (an exact-arithme
 - **Neutral naming:** never write third-party die-system trademarks into code, schemas, fixtures, tests, or generated output. Use the codenames in `docs/naming.md` (the first ecosystem is "die system 1", namespace `diesystem1:`). Item numbers and dimensions are factual data and stay verbatim; provenance URIs stay verbatim as citations.
 - Verification claims must be limited to what was actually demonstrated, per SKU, recipe version, cutter, and layer policy.
 
+## Platform APIs
+
+The kernel runs in the browser (offline PWA) and in Node for tests. Prefer native platform capabilities where they exist, behind a small abstraction with a portable fallback:
+
+- **Hashing:** `sha256HexNative` (in `src/model/hash.ts`) uses native `SubtleCrypto` where available and falls back to the pure-TypeScript `sha256Hex` in `src/geometry/sha256.ts`. Both paths must produce identical digests (tested).
+- **Future editor rendering:** use WebGPU (Metal-backed on Apple, D3D12 on Windows, Vulkan elsewhere) with a WebGL/Canvas2D fallback tier. Direct Metal/OpenGL calls are not possible from the browser platform; do not add native modules or FFI to the kernel.
+- **Print and export paths stay vector** (SVG/PDF in physical units). Never route measured output through GPU rasterization — the true-scale acceptance vectors depend on it.
+
 ## Licensing
 
 Code is MIT (`LICENSE`). Planned data posture is CC0 for original factual die data (see "Governance and licensing" in the README).

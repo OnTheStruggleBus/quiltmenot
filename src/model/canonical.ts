@@ -1,5 +1,6 @@
 import { Rational } from "../geometry/rational.js";
 import { sha256Hex } from "../geometry/sha256.js";
+import { sha256HexNative } from "./hash.js";
 
 export function canonicalJson(value: unknown): string {
   if (value === null) {
@@ -51,4 +52,8 @@ export function normalizeRationals(value: unknown): unknown {
 
 export function provenanceHash(value: unknown): string {
   return sha256Hex(canonicalJson(normalizeRationals(value)));
+}
+
+export async function provenanceHashNative(value: unknown): Promise<string> {
+  return sha256HexNative(canonicalJson(normalizeRationals(value)));
 }
