@@ -1,9 +1,11 @@
-export { requirementKey, candidateKey, matchExact } from "./match.js";
-export type { DieMatch, ShapeRequirement } from "./match.js";
+export { requirementKey, candidateKey, matchExact, matchPlacement } from "./match.js";
+export type { DieMatch, PlacementConstraints, PlacementMatch, ShapeRequirement } from "./match.js";
 export { validateDieRecord } from "./validate.js";
 export type {
   DieBoard,
   DieFamily,
+  DieFeedPolicy,
+  DieGrainPolicy,
   DieProvenance,
   DieRecord,
   DieShape,

@@ -1,3 +1,5 @@
+import { D4_TRANSFORMS, applyAxis, applyDirection, isReflection } from "../geometry/d4.js";
+import type { Axis, D4Transform, Direction } from "../geometry/d4.js";
 import { Rational } from "../geometry/rational.js";
 import type { DieFamily, DieRecord, GeometryVerification, Handedness, MetadataStatus } from "./record.js";
 
@@ -65,4 +67,86 @@ export function matchExact(requirement: ShapeRequirement, dies: DieRecord[]): Di
     };
   }
   return null;
+}
+
+export interface PlacementConstraints {
+  grainAxis?: Axis;
+  printUp?: Direction;
+  fabricFace?: "up" | "down";
+}
+
+export interface PlacementMatch extends DieMatch {
+  allowedTransforms: D4Transform[];
+  faceChange: "none" | "right-side-down";
+}
+
+function boardLongAxis(die: DieRecord): Axis {
+  const width = Rational.parse(die.board.widthIn);
+  const height = Rational.parse(die.board.heightIn);
+  return height.compare(width) > 0 ? 1 : 0;
+}
+
+export function matchPlacement(
+  requirement: ShapeRequirement,
+  constraints: PlacementConstraints,
+  inventory: { cutters: string[] },
+  dies: DieRecord[],
+): PlacementMatch | null {
+  const base = matchExact(requirement, dies);
+  if (base === null) {
+    return null;
+  }
+  const die = dies.find((candidate) => candidate.id === base.dieId);
+  if (die === undefined) {
+    return null;
+  }
+  if (!die.board.compatibleCutters.some((cutter) => inventory.cutters.includes(cutter))) {
+    return null;
+  }
+
+  const allowedAxes: Axis[] = die.grain?.allowedAxes ?? [0, 1];
+  const mirrorAllowed =
+    requirement.requiredHandedness === "achiral" || (die.grain?.mirroredCuttingAllowed ?? false);
+  const longAxis = boardLongAxis(die);
+
+  const allowedTransforms = D4_TRANSFORMS.filter((transform) => {
+    const reflection = isReflection(transform);
+    if (reflection && !mirrorAllowed) {
+      return false;
+    }
+    if (reflection && constraints.fabricFace === "up") {
+      return false;
+    }
+    if (!reflection && constraints.fabricFace === "down") {
+      return false;
+    }
+    if (constraints.grainAxis !== undefined) {
+      const worldAxis = applyAxis(transform, constraints.grainAxis);
+      if (!allowedAxes.includes(worldAxis)) {
+        return false;
+      }
+      if (die.feed !== undefined) {
+        if (die.feed.policy === "lengthwise" && worldAxis !== longAxis) {
+          return false;
+        }
+        if (die.feed.policy === "crosswise" && worldAxis === longAxis) {
+          return false;
+        }
+      }
+    }
+    if (constraints.printUp !== undefined && applyDirection(transform, "y+") !== constraints.printUp) {
+      return false;
+    }
+    return true;
+  });
+
+  if (allowedTransforms.length === 0) {
+    return null;
+  }
+
+  return {
+    ...base,
+    allowedTransforms,
+    faceChange: allowedTransforms.every(isReflection) ? "right-side-down" : "none",
+  };
 }

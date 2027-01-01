@@ -32,6 +32,17 @@ export interface DieYield {
   recommendedMaxCottonLayers?: number;
 }
 
+export interface DieGrainPolicy {
+  policy: string;
+  allowedAxes?: (0 | 1)[];
+  mirroredCuttingAllowed?: boolean;
+  pairRightSidesRecommended?: boolean;
+}
+
+export interface DieFeedPolicy {
+  policy: "lengthwise" | "crosswise";
+}
+
 export interface DieSource {
   uri: string;
   retrievedOn: string;
@@ -52,5 +63,7 @@ export interface DieRecord {
   board: DieBoard;
   shape: DieShape;
   yield: DieYield;
+  grain?: DieGrainPolicy;
+  feed?: DieFeedPolicy;
   provenance: DieProvenance;
 }
